@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Pecahan: Operasi Penyebut Sama</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .heart-pop {
+            animation: heartBeat 0.4s ease-out;
+        }
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <div id="app" class="w-full max-w-2xl glass-card p-6 md:p-10 transition-all duration-500">
+        
+        <!-- HALAMAN LOGIN -->
+        <div id="login-page">
+            <div class="text-center mb-8">
+                <div class="inline-block p-4 bg-indigo-100 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-extrabold text-gray-800">Master Pecahan</h1>
+                <p class="text-gray-500 mt-2">Sesi 6: Operasi Penyebut Sama</p>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Pemain</label>
+                    <input type="text" id="user-name" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-indigo-500 focus:outline-none transition-colors" placeholder="Ketik namamu...">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="selectGender('Laki-laki')" id="btn-male" class="gender-btn flex items-center justify-center gap-2 p-4 border-2 border-gray-200 rounded-xl hover:bg-blue-50 transition-all">
+                            <span class="text-2xl">👦</span> Laki-laki
+                        </button>
+                        <button onclick="selectGender('Perempuan')" id="btn-female" class="gender-btn flex items-center justify-center gap-2 p-4 border-2 border-gray-200 rounded-xl hover:bg-pink-50 transition-all">
+                            <span class="text-2xl">👧</span> Perempuan
+                        </button>
+                    </div>
+                </div>
+                <button onclick="startGame()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl hover:bg-indigo-700 shadow-lg transform hover:-translate-y-1 transition-all">
+                    Mulai Petualangan 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- HALAMAN GAME -->
+        <div id="game-page" class="hidden">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <span id="greeting" class="text-sm font-bold text-indigo-600 block uppercase tracking-wide"></span>
+                    <span id="progress-text" class="text-xs text-gray-400">Soal 1 dari 15</span>
+                    <div class="w-full h-1.5 bg-gray-100 rounded-full mt-2 overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div id="chances-container" class="flex gap-1 justify-end mb-1"></div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Kesempatan</span>
+                </div>
+            </div>
+
+            <div id="question-container" class="bg-indigo-50 p-6 rounded-2xl mb-6 min-h-[140px] flex items-center border-l-4 border-indigo-400">
+                <h2 id="question-text" class="text-lg font-bold text-gray-800 leading-relaxed"></h2>
+            </div>
+
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="text" id="answer-input" 
+                        class="w-full p-4 border-2 border-gray-200 rounded-xl focus:border-indigo-500 focus:outline-none text-center text-2xl font-bold" 
+                        placeholder="Ketik jawaban...">
+                </div>
+                
+                <div id="feedback" class="hidden p-4 rounded-xl text-sm font-bold text-center"></div>
+
+                <div class="flex gap-3">
+                    <button onclick="checkAnswer()" id="submit-btn" class="flex-1 bg-indigo-600 text-white font-bold py-4 rounded-xl hover:bg-indigo-700 transition-all">
+                        Cek Jawaban
+                    </button>
+                    <button onclick="toggleDiscussion()" id="discuss-btn" class="hidden px-6 bg-amber-100 text-amber-700 font-bold py-4 rounded-xl hover:bg-amber-200 transition-all">
+                        💡 Pembahasan
+                    </button>
+                    <button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 bg-green-600 text-white font-bold py-4 rounded-xl hover:bg-green-700 transition-all">
+                        Lanjut
+                    </button>
+                </div>
+
+                <div id="discussion-box" class="hidden mt-4 p-5 bg-white border-2 border-amber-200 rounded-xl text-sm text-gray-700">
+                    <h4 class="font-bold text-amber-800 mb-2 uppercase text-[10px]">Logika Pembahasan:</h4>
+                    <p id="discussion-text" class="italic"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN HASIL -->
+        <div id="result-page" class="hidden text-center">
+            <div id="result-icon" class="text-7xl mb-4">🏆</div>
+            <h2 id="result-title" class="text-3xl font-extrabold text-gray-800 mb-2">Luar Biasa!</h2>
+            <p id="result-desc" class="text-gray-600 mb-8 px-4"></p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="p-6 bg-green-50 rounded-2xl border-2 border-green-100">
+                    <div class="text-3xl font-black text-green-600" id="score-val">0</div>
+                    <div class="text-xs text-green-700 font-bold uppercase mt-1">Skor Akhir</div>
+                </div>
+                <div class="p-6 bg-indigo-50 rounded-2xl border-2 border-indigo-100">
+                    <div class="text-xl font-black text-indigo-600" id="rank-val">-</div>
+                    <div class="text-xs text-indigo-700 font-bold uppercase mt-1">Peringkat</div>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-gray-800 text-white font-bold py-4 rounded-xl hover:bg-black transition-all">
+                Main Lagi 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // LEVEL 1
+            { q: "Berapakah hasil dari 2/5 + 1/5?", a: "3/5", d: "Karena penyebut sama (5), kita hanya perlu menjumlahkan pembilangnya: 2 + 1 = 3. Hasilnya 3/5." },
+            { q: "Berapakah hasil dari 7/8 - 3/8? (Gunakan bentuk paling sederhana)", a: ["4/8", "1/2"], d: "7 - 3 = 4. Penyebut tetap 8. 4/8 disederhanakan menjadi 1/2." },
+            { q: "Berapakah hasil dari 1/4 + 2/4?", a: "3/4", d: "1 + 2 = 3. Penyebut tetap 4. Hasilnya 3/4." },
+            { q: "Berapakah hasil dari 9/10 - 5/10?", a: ["4/10", "2/5"], d: "9 - 5 = 4. Hasilnya 4/10, atau jika disederhanakan menjadi 2/5." },
+            { q: "Berapakah hasil dari 3/7 + 3/7?", a: "6/7", d: "3 + 3 = 6. Penyebut tetap 7. Hasilnya 6/7." },
+            
+            // LEVEL 2
+            { q: "Fadhil memakan 2/6 pizza dan adiknya memakan 1/6 pizza. Berapa total pizza yang dimakan? (Sederhanakan)", a: ["3/6", "1/2"], d: "2/6 + 1/6 = 3/6. Bentuk paling sederhananya adalah 1/2 pizza." },
+            { q: "Berapakah hasil dari 1 - 2/5? (Ubah 1 menjadi 5/5)", a: "3/5", d: "1 sama dengan 5/5. Maka 5/5 - 2/5 = 3/5." },
+            { q: "Selesaikan operasi berikut: (1/9 + 4/9) - 2/9", a: ["3/9", "1/3"], d: "(1+4)/9 = 5/9. Lalu 5/9 - 2/9 = 3/9. Disederhanakan menjadi 1/3." },
+            { q: "Tangki berisi 9/12 air. Digunakan 4/12 untuk menyiram. Berapa sisa airnya?", a: "5/12", d: "9/12 - 4/12 = 5/12 bagian air." },
+            { q: "Hitunglah 12/20 - 7/20 dan berikan jawaban paling sederhana!", a: ["5/20", "1/4"], d: "12 - 7 = 5. Hasil 5/20. Jika dibagi 5, hasilnya adalah 1/4." },
+
+            // LEVEL 3
+            { q: "Temukan nilai x agar x/10 + 3/10 = 7/10 menjadi benar.", a: "4", d: "Karena penyebut sama, pembilang harus berjumlah 7. x + 3 = 7, maka x = 4." },
+            { q: "Berapakah hasil dari 1/4 + 1/4 + 1/4 + 1/4? (Tulis dalam bilangan bulat)", a: "1", d: "(1+1+1+1)/4 = 4/4. Bilangan bulat dari 4/4 adalah 1." },
+            { q: "Jika 15/x - 7/x = 8/10, berapakah nilai x?", a: "10", d: "15 - 7 = 8. Maka 8/x = 8/10. Jadi x harus bernilai 10." },
+            { q: "Pita sepanjang 7/8m dipotong 1/8m dan 2/8m. Berapa meter sisa pita? (Sederhanakan)", a: ["4/8", "1/2"], d: "7/8 - 1/8 - 2/8 = 4/8. Disederhanakan menjadi 1/2 meter." },
+            { q: "Mana yang lebih besar: (3/5 + 1/5) atau (9/10 - 4/10)? (Jawab: A atau B)", a: "a", d: "Operasi A = 4/5 (atau 8/10). Operasi B = 5/10. Karena 8/10 > 5/10, maka A lebih besar." }
+        ];
+
+        let state = {
+            currentIdx: 0,
+            chances: 2,
+            score: 0,
+            userName: "",
+            gender: ""
+        };
+
+        function selectGender(g) {
+            state.gender = g;
+            document.querySelectorAll('.gender-btn').forEach(btn => btn.classList.remove('ring-4', 'ring-indigo-500', 'border-indigo-500'));
+            const id = g === 'Laki-laki' ? 'btn-male' : 'btn-female';
+            document.getElementById(id).classList.add('ring-4', 'ring-indigo-500', 'border-indigo-500');
+        }
+
+        function startGame() {
+            state.userName = document.getElementById('user-name').value;
+            if(!state.userName || !state.gender) {
+                alert("Silakan isi nama dan pilih gender dulu ya!");
+                return;
+            }
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('game-page').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            state.chances = 2;
+            updateUI();
+            const q = questions[state.currentIdx];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('answer-input').value = "";
+            document.getElementById('answer-input').disabled = false;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('submit-btn').classList.remove('hidden');
+            document.getElementById('discuss-btn').classList.add('hidden');
+            document.getElementById('discussion-box').classList.add('hidden');
+            document.getElementById('discussion-text').innerText = q.d;
+            document.getElementById('answer-input').focus();
+        }
+
+        function updateUI() {
+            const container = document.getElementById('chances-container');
+            container.innerHTML = "";
+            for(let i=0; i<2; i++) {
+                const s = document.createElement('span');
+                s.innerText = i < state.chances ? "❤️" : "🖤";
+                s.className = i < state.chances ? "heart-pop text-xl" : "text-xl";
+                container.appendChild(s);
+            }
+            document.getElementById('progress-text').innerText = `Soal ${state.currentIdx + 1} dari ${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((state.currentIdx) / questions.length) * 100}%`;
+            
+            const prefix = state.gender === 'Laki-laki' ? 'Ananda' : 'Nanda';
+            document.getElementById('greeting').innerText = `Fokus, ${prefix} ${state.userName}!`;
+        }
+
+        function checkAnswer() {
+            const userRaw = document.getElementById('answer-input').value.trim().toLowerCase().replace(/\s/g, '');
+            const q = questions[state.currentIdx];
+            
+            let isCorrect = false;
+            if(Array.isArray(q.a)) {
+                isCorrect = q.a.some(ans => userRaw === ans.toLowerCase().replace(/\s/g, ''));
+            } else {
+                isCorrect = userRaw === q.a.toLowerCase().replace(/\s/g, '');
+            }
+
+            if(isCorrect) {
+                if(state.chances === 2) state.score++;
+                finishStep("YESS! Jawabanmu Benar! 🌟", "bg-green-100 text-green-700");
+            } else {
+                state.chances--;
+                updateUI();
+                if(state.chances > 0) {
+                    showStatus("Belum tepat. Coba satu kali lagi, kamu pasti bisa! 💪", "bg-indigo-100 text-indigo-700");
+                } else {
+                    const realAns = Array.isArray(q.a) ? q.a[0] : q.a;
+                    finishStep(`Kesempatan habis. Jawabannya adalah: ${realAns}`, "bg-red-100 text-red-700");
+                }
+            }
+        }
+
+        function showStatus(msg, cls) {
+            const f = document.getElementById('feedback');
+            f.innerText = msg;
+            f.className = `p-4 rounded-xl text-sm font-bold text-center ${cls}`;
+            f.classList.remove('hidden');
+        }
+
+        function finishStep(msg, cls) {
+            showStatus(msg, cls);
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+            document.getElementById('discuss-btn').classList.remove('hidden');
+            document.getElementById('answer-input').disabled = true;
+        }
+
+        function toggleDiscussion() {
+            document.getElementById('discussion-box').classList.toggle('hidden');
+        }
+
+        function nextQuestion() {
+            state.currentIdx++;
+            if(state.currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('game-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+            
+            document.getElementById('score-val').innerText = state.score;
+            const desc = document.getElementById('result-desc');
+            const rank = document.getElementById('rank-val');
+            
+            const ratio = state.score / questions.length;
+            if(ratio >= 0.9) {
+                rank.innerText = "Master Matematika";
+                desc.innerText = `Luar biasa, ${state.userName}! Kamu sungguh teliti dalam operasi pecahan. Gelar Master layak untukmu!`;
+            } else if(ratio >= 0.7) {
+                rank.innerText = "Pakar Pecahan";
+                desc.innerText = `Kerja bagus, ${state.userName}! Pemahamanmu tentang penyebut sama sudah sangat baik. Terus berlatih!`;
+            } else {
+                rank.innerText = "Pelajar Giat";
+                desc.innerText = `Jangan menyerah, ${state.userName}! Perhatikan lagi pembahasannya dan coba lagi nanti untuk skor sempurna!`;
+            }
+        }
+
+        // Handle Enter key
+        document.getElementById('answer-input').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') {
+                if(!document.getElementById('submit-btn').classList.contains('hidden')) checkAnswer();
+                else if(!document.getElementById('next-btn').classList.contains('hidden')) nextQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
